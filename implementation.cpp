@@ -198,7 +198,7 @@ int Mage::basicAttack(Character& target) {
 
 int Mage::specialMove(Character& target) {
      consumeEnergy(45);
-      int damage = attackPower * 2 + (rand() % 12);
+      int damage = attackPower + (rand() % 9 +1);
      int oldHealth = target.getHealth();
      target.takeDamage(damage);
      addEnergy(10)
@@ -248,9 +248,11 @@ int Boss::basicAttack(Character& target) {
     // The boss should also build rage over time.
     int damage = attackPower + (std::rand() % 9);
 
+    int oldHealth = target.getHealth();
+
     target.takeDamage(damage);
     addRage(20);
-    return damage;
+    return oldHealth - target.getHealth();
 }
 
 int Boss::specialMove(Character& target) {
@@ -264,10 +266,12 @@ int Boss::specialMove(Character& target) {
 
     int damage = (attackPower * 2) + (std::rand() % 13);
 
+    int oldHealth = target.getHealth();
+
     target.takeDamage(damage);
     rage = 0;
 
-    return damage;
+    return oldHealth - target.getHealth();
 }
 
 std::string Boss::getClassName() const { return "Boss"; }
