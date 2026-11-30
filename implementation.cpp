@@ -55,7 +55,7 @@ void Character::heal(int amount) {
 
      health += amount; 
      if (health > maxHealth){
-          health = maxhealth; 
+          health = maxHealth; 
      }
      
     // TODO 2:
@@ -92,7 +92,7 @@ energy += amount;
 
 void Character::consumeEnergy(int amount) {
      if(amount <0) {
-          throw std::invalid_argument("Energy amount cannot be negative.")
+          throw std::invalid_argument("Energy amount cannot be negative.");
      }
      if (amount > energy){
           throw std::invalid_argument("Not enough energy");
@@ -114,12 +114,13 @@ int Player::usePotion() {
      if(potions <= 0){
 throw std::runtime_error("No potions remaining"); 
      }
+     if (health == maxHealth){
+     throw std::runtime_error("Health is already full!");
+}
      int oldHealth = health;
      heal(30);
      potions--;
-if (health == maxHealth){
-     throw std::runtime_error("Health is already full!");
-}
+
     // TODO 5:
     // Implement potion logic.
     // Requirements:
@@ -190,7 +191,7 @@ int Mage::basicAttack(Character& target) {
      int damage = attackPower + (rand() % 9 +1);
      int oldHealth = target.getHealth();
      target.takeDamage(damage);
-     addEnergy(10)
+     addEnergy(10);
     // TODO 8:
     // Implement the Mage basic attack.
     return oldHealth - target.getHealth();
@@ -198,10 +199,10 @@ int Mage::basicAttack(Character& target) {
 
 int Mage::specialMove(Character& target) {
      consumeEnergy(45);
-      int damage = attackPower + (rand() % 9 +1);
+      int damage = attackPower * 2 + (rand() % 11);
      int oldHealth = target.getHealth();
      target.takeDamage(damage);
-     addEnergy(10)
+     addEnergy(10);
     return oldHealth - target.getHealth();
     // TODO 9:
     // Implement the Mage special move with higher burst damage.
@@ -805,7 +806,6 @@ void Game::drawBoss() {
     sf::Text text(font);
     text.setCharacterSize(26);
     text.setFillColor(sf::Color::White);
-    text.setString(boss.getName());
     text.setString(boss.getName());
     text.setPosition({860.f, 110.f});
     window.draw(text);
