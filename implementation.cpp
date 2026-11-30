@@ -325,10 +325,10 @@ Button::Button(const sf::Font& font, const std::string& text, const std::string&
     // Students should use getLocalBounds() and setPosition(...).
      sf::FloatRect bounds = label.getLocalBounds();
 
-     label.setPosition(
+     label.setPosition({
           position.x + (size.x - bounds.size.x) / 2.f,
           position.y + (size.y - bounds.size.y) / 2.f - bounds.position.y
-     );
+     });
 }
 
 // =====================================================
@@ -355,22 +355,16 @@ Game::Game()
     addLog("Raid begins. Select a hero and choose an action.");
 }
 
-void Game::loadResources() {
-    const std::vector<std::string> candidates = {
-        "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
-        "/System/Library/Fonts/Supplemental/Arial.ttf",
-        "/System/Library/Fonts/Supplemental/Helvetica.ttc",
-        "/Library/Fonts/Arial.ttf"
-    };
-
-    for (const auto& path : candidates) {
-        if (font.openFromFile(path)) {
-            fontLoaded = true;
-            return;
-        }
+void Game::loadResources()
+{
+    if (font.openFromFile("assets/arial.ttf"))
+    {
+        fontLoaded = true;
+        return;
     }
 
-    throw std::runtime_error("Could not load a font. Update loadResources() with a valid font path on your machine.");
+    throw std::runtime_error(
+        "Could not load assets/arial.ttf");
 }
 
 void Game::buildButtons() {
@@ -414,7 +408,7 @@ void Game::handleLeftClick(sf::Vector2i mousePos) {
      for (std::size_t i = 0; i < players.size(); i++)
           {
                sf::FloatRect cardRect(
-               {30.f + i * 180.f, 120.f}, {160.f, 220.f});
+               {30.f + i * 180.f, 120.f}, {160.f, 280.f});
                if (pointInRect(point, cardRect))
                {
                     if (players[i]->isAlive())
@@ -530,20 +524,22 @@ void Game::endTurnIfNeeded()
     // Move to the next alive player.
     // After the last hero acts, the boss should take a turn.
     // Then restore the turn to the next alive hero.
-     int previousPlayer = currentPlayerIndex;
+    int nextPlayer = findNextAlivePlayer(currentPlayerIndex);
 
-     currentPlayerIndex = findNextAlivePlayer(currentPlayerIndex);
+    if (nextPlayer > currentPlayerIndex)
+    {
+        currentPlayerIndex = nextPlayer;
+    }
+    else
+    {
+        bossTurn();
 
-     if (currentPlayerIndex <= previousPlayer)
-     {
-          bossTurn();
+        if (!gameOver)
+        {
+            currentPlayerIndex = findNextAlivePlayer(-1);
+        }
+    }
 
-          if (!gameOver)
-          {
-               currentPlayerIndex = findNextAlivePlayer(currentPlayerIndex);
-          }
-     }
-     
     selectedPlayerIndex = currentPlayerIndex;
 }
 
@@ -606,7 +602,7 @@ int Game::findNextAlivePlayer(int startIndex) const
     const int n = static_cast<int>(players.size());
     for (int i = 1; i <= n; i++) 
     {
-        const int idx = (startIndex + i) % n;
+        const int idx = (startIndex + i + n) % n;
         if (players[idx]->isAlive()) 
         {
             return idx;
@@ -695,7 +691,7 @@ void Game::drawTitle() {
      }
      else
      {
-          drawCenteredText(players[currentPlayerIndex]->getName() + "'s Turn", 34, {600.f, 95.f}, sf::Color::White);
+          drawCenteredText(players[currentPlayerIndex]->getName() + "'s Turn", 26, {600.f, 95.f}, sf::Color::White);
      }
 }
 
@@ -710,7 +706,7 @@ void Game::drawPlayers() {
         const float x = 30.f + i * 180.f;
         const float y = 120.f;
 
-        sf::RectangleShape card({160.f, 220.f});
+        sf::RectangleShape card({160.f, 280.f});
         card.setPosition({x, y});
         card.setFillColor(i == static_cast<std::size_t>(selectedPlayerIndex) ? sf::Color(60, 70, 100) : sf::Color(45, 50, 75));
 
@@ -750,23 +746,24 @@ void Game::drawPlayers() {
         window.draw(hpBar);
 
         sf::Text text(font);
-        text.setCharacterSize(18);
+        text.setCharacterSize(24);
         text.setFillColor(sf::Color::White);
         text.setString(players[i]->getName());
-        text.setPosition({x + 20.f, y + 160.f});
+        text.setPosition({x + 20.f, y + 150.f});
         window.draw(text);
 
-        text.setCharacterSize(15);
+        text.setCharacterSize(20);
         text.setString(players[i]->getClassName());
-        text.setPosition({x + 20.f, y + 184.f});
+        text.setPosition({x + 20.f, y + 180.f});
         window.draw(text);
 
         std::ostringstream stats;
-        stats << "HP: " << players[i]->getHealth() << "  EN: " << players[i]->getEnergy()
-              << "\nPotions: " << players[i]->getPotions();
-        text.setCharacterSize(14);
+        stats << "HP: " << players[i]->getHealth()
+        << "\nEN: " << players[i]->getEnergy()
+        << "\nPotions: " << players[i]->getPotions();
+        text.setCharacterSize(17);
         text.setString(stats.str());
-        text.setPosition({x + 20.f, y + 205.f});
+        text.setPosition({x + 20.f, y + 210.f});
         window.draw(text);
     }
 }
@@ -783,25 +780,25 @@ Preserve all other assignment requirements.
 
 void Game::drawBoss() {
     sf::RectangleShape bossPanel({410.f, 300.f});
-    bossPanel.setPosition({720.f, 150.f});
+    bossPanel.setPosition({720.f, 100.f});
     bossPanel.setFillColor(sf::Color(70, 35, 45));
     bossPanel.setOutlineColor(sf::Color(220, 90, 100));
     bossPanel.setOutlineThickness(3.f);
     window.draw(bossPanel);
 
     sf::CircleShape head(58.f, 6);
-    head.setPosition({870.f, 185.f});
+    head.setPosition({870.f, 145.f});
     head.setFillColor(boss.isAlive() ? sf::Color(190, 60, 70) : sf::Color(80, 80, 80));
     window.draw(head);
 
     sf::RectangleShape hpBarBg({300.f, 18.f});
-    hpBarBg.setPosition({775.f, 330.f});
+    hpBarBg.setPosition({775.f, 280.f});
     hpBarBg.setFillColor(sf::Color(80, 80, 80));
     window.draw(hpBarBg);
 
     const float hpRatio = static_cast<float>(boss.getHealth()) / boss.getMaxHealth();
     sf::RectangleShape hpBar({300.f * hpRatio, 18.f});
-    hpBar.setPosition({775.f, 330.f});
+    hpBar.setPosition({775.f, 280.f});
     hpBar.setFillColor(sf::Color(220, 60, 60));
     window.draw(hpBar);
 
@@ -809,16 +806,17 @@ void Game::drawBoss() {
     text.setCharacterSize(26);
     text.setFillColor(sf::Color::White);
     text.setString(boss.getName());
-    text.setPosition({820.f, 120.f});
+    text.setString(boss.getName());
+    text.setPosition({860.f, 110.f});
     window.draw(text);
 
     std::ostringstream info;
     info << "HP: " << boss.getHealth() << "/" << boss.getMaxHealth()
          << "\nRage: " << boss.getRage()
          << "\nNext pattern: " << boss.chooseAttackName();
-    text.setCharacterSize(18);
+    text.setCharacterSize(19);
     text.setString(info.str());
-    text.setPosition({810.f, 360.f});
+    text.setPosition({810.f, 315.f});
     window.draw(text);
 }
 
@@ -838,13 +836,13 @@ void Game::drawLog() {
     window.draw(logPanel);
 
     sf::Text text(font);
-    text.setCharacterSize(18);
+    text.setCharacterSize(20);
     text.setFillColor(sf::Color::White);
     text.setString("Battle Log");
     text.setPosition({45.f, 430.f});
     window.draw(text);
 
-    text.setCharacterSize(16);
+    text.setCharacterSize(18);
     float y = 462.f;
     for (const auto& line : battleLog) {
         text.setString("- " + line);
@@ -873,7 +871,7 @@ void Game::drawCenteredText(const std::string& textValue, unsigned int size, sf:
     // Center this text using its local bounds.
      sf::FloatRect bounds = text.getLocalBounds();
 
-     text.setOrigin(bounds.position.x + bounds.size.x / 2.f, bounds.position.y + bounds.size.y / 2.f);
+     text.setOrigin({bounds.position.x + bounds.size.x / 2.f, bounds.position.y + bounds.size.y / 2.f});
      
     text.setPosition(center);
     window.draw(text);
