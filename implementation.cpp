@@ -117,6 +117,9 @@ throw std::runtime_error("No potions remaining");
      int oldHealth = health;
      heal(30);
      potions--;
+if (health == maxHealth){
+     throw std::runtime_error("Health is already full!");
+}
     // TODO 5:
     // Implement potion logic.
     // Requirements:
