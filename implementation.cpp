@@ -195,7 +195,7 @@ int Mage::basicAttack(Character& target) {
 
 int Mage::specialMove(Character& target) {
      consumeEnergy(45);
-      int damage = attackPower + (rand() % 9 +1);
+      int damage = attackPower * 2 + (rand() % 12);
      int oldHealth = target.getHealth();
      target.takeDamage(damage);
      addEnergy(10)
