@@ -25,46 +25,32 @@ Character::Character(const std::string& n, int hp, int atk, int en){
         throw std::invalid_argument("Invalid character stats."); 
     }
 }
-
+//Defending / damage functions:
 void Character::takeDamage(int amount) {
     if (amount < 0) {
         throw std::invalid_argument("Damage cannot be negative.");
     }
      //75% of damage is blocked when defending
 if (defending == true){
-     amount = amount / 4;
+     amount = amount / 4; 
      defending = false;
 };
-    // TODO 1:
-    // Complete the damage system.
-    // Requirements:
-    // 1. If the character is defending, reduce the incoming damage.
-    // 2. Turn off the defending flag after the hit is processed.
-    // 3. Prevent health from going below zero.
-    // Suggested difficulty: intermediate.
     health -= amount;
     if (health < 0) {
         health = 0;
     }
 }
-
+//Heal function:
 void Character::heal(int amount) {
     if (amount < 0) {
         throw std::invalid_argument("Heal amount cannot be negative.");
     }
-
      health += amount; 
      if (health > maxHealth){
           health = maxHealth; 
      }
-     
-    // TODO 2:
-    // Complete the healing system.
-    // Requirements:
-    // 1. Increase the character health.
-    // 2. Do not allow health to exceed maxHealth.
 }
-
+// Getters and Setters for character functions
 bool Character::isAlive() const { return health > 0; }
 void Character::setDefending(bool value) { defending = value; }
 bool Character::isDefending() const { return defending; }
@@ -73,7 +59,7 @@ int Character::getHealth() const { return health; }
 int Character::getMaxHealth() const { return maxHealth; }
 int Character::getEnergy() const { return energy; }
 int Character::getAttackPower() const { return attackPower; }
-
+// Energy Functions:
 void Character::addEnergy(int amount) {
 
      if(energy + amount > 100){
@@ -85,9 +71,6 @@ energy += amount;
      if(energy < 0){
           energy = 0;
      }
-    // TODO 3:
-    // Update energy while keeping it in a valid range.
-    // In the reference version, energy should not exceed 100.
 }
 
 void Character::consumeEnergy(int amount) {
@@ -97,9 +80,6 @@ void Character::consumeEnergy(int amount) {
      if (amount > energy){
           throw std::invalid_argument("Not enough energy");
      }
-    // TODO 4:
-    // Validate that the player has enough energy.
-    // Throw an exception if the action cannot be completed.
     energy -= amount;
 }
 
@@ -109,7 +89,7 @@ void Character::consumeEnergy(int amount) {
 
 Player::Player(const std::string& n, int hp, int atk, int en, int pots)
     : Character(n, hp, atk, en), potions(pots) {}
-
+//Potion Functions:
 int Player::usePotion() {
      if(potions <= 0){
 throw std::runtime_error("No potions remaining"); 
@@ -121,31 +101,25 @@ throw std::runtime_error("No potions remaining");
      heal(30);
      potions--;
 
-    // TODO 5:
-    // Implement potion logic.
-    // Requirements:
-    // 1. If no potions remain, throw an exception.
-    // 2. Decrease potion count.
-    // 3. Restore health using heal(...).
-    // 4. Return the amount healed.
     return health - oldHealth;
 }
 
 int Player::getPotions() const { return potions; }
 void Player::addPotion(int amount) { potions += amount; }
 
-Player& Player::operator+=(int amount)/*Implement here the overloaded operator =+ for Player class*/ {
+Player& Player::operator+=(int amount)/*The overloaded operator =+ to increase player's health*/ {
     heal(amount);
-    return *this;
+    return *this; //Returns the current Player object.
 }
-
+// Overload the == operator to compare 2 players.
+// Returns true if both players have the same name and class.
 bool Player::operator==(const Player& other) const {
     return name == other.name && getClassName() == other.getClassName();
 }
-
+//Overloads the << operator to display the player's class name, name, current health.
 std::ostream& operator<<(std::ostream& os, const Player& p) {
     os << p.getClassName() << "(" << p.getName() << ") HP: " << p.getHealth();
-    return os;
+    return os; //Returns the output stream
 }
 
 // =====================================================
@@ -155,27 +129,20 @@ std::ostream& operator<<(std::ostream& os, const Player& p) {
 Warrior::Warrior(const std::string& n) : Player(n, 160, 24, 100, 2) {}
 
 int Warrior::basicAttack(Character& target) {
+     //Calculates damage using attack power + a random bonus
      int damage = attackPower + (rand() % 6 + 1);
      int oldHealth = target.getHealth();
-     target.takeDamage(damage);
-     addEnergy(10);
-    // TODO 6:
-    // Create the Warrior basic attack.
-    // Requirements:
-    // 1. Compute damage using attackPower and a random bonus.
-    // 2. Apply damage to the target.
-    // 3. Reward some energy to the Warrior.
-    // 4. Return the damage dealt.
-    return oldHealth - target.getHealth();
+     target.takeDamage(damage); //applies damage to target
+     addEnergy(10); //gains energy each hit
+    return oldHealth - target.getHealth(); //Returns the amount of damage dealt
 }
 
 int Warrior::specialMove(Character& target) {
-     consumeEnergy(35);
+     consumeEnergy(35); //cost 35 energy to use
+     //doubles damage + a bigger random bonus
      int damage = attackPower * 2 + (rand() % 11);
      int oldHealth = target.getHealth();
      target.takeDamage(damage);
-    // TODO 7:
-    // Create a stronger Warrior move that consumes energy.
     return oldHealth - target.getHealth();
 }
 
@@ -192,8 +159,6 @@ int Mage::basicAttack(Character& target) {
      int oldHealth = target.getHealth();
      target.takeDamage(damage);
      addEnergy(10);
-    // TODO 8:
-    // Implement the Mage basic attack.
     return oldHealth - target.getHealth();
 }
 
@@ -204,8 +169,6 @@ int Mage::specialMove(Character& target) {
      target.takeDamage(damage);
      addEnergy(10);
     return oldHealth - target.getHealth();
-    // TODO 9:
-    // Implement the Mage special move with higher burst damage.
 }
 
 std::string Mage::getClassName() const { return "Mage"; }
@@ -229,9 +192,6 @@ int Healer::specialMove(Character& target) {
 consumeEnergy(30);
      int oldHealth = health;
      heal(40);
-    // TODO 11:
-    // Implement the Healer special move.
-    // This move should heal the Healer and consume energy.
     return health - oldHealth;
 }
 
