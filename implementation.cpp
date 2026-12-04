@@ -284,6 +284,9 @@ Button::Button(const sf::Font& font, const std::string& text, const std::string&
     // TODO 16:
     // Center the label text inside the button.
     // Students should use getLocalBounds() and setPosition(...).
+
+    // Uses text bounds to calculate the correct position for centering button labels.
+
      sf::FloatRect bounds = label.getLocalBounds();
 
      label.setPosition({
@@ -366,6 +369,8 @@ void Game::handleLeftClick(sf::Vector2i mousePos) {
     // TODO 17:
     // Allow the player to click hero cards to select one alive hero.
     // You should update selectedPlayerIndex and add a message to the battle log.
+
+    // Uses hit detection to determine which hero card was clicked and updates the selected hero.
      for (std::size_t i = 0; i < players.size(); i++)
           {
                sf::FloatRect cardRect(
@@ -389,6 +394,7 @@ void Game::handleLeftClick(sf::Vector2i mousePos) {
     }
 }
 
+// Processes all player actions including attacks, specials, defending, items, and restart.
 void Game::performAction(const std::string& action) {
     if (action == "restart") {
         resetGame();
@@ -403,6 +409,8 @@ void Game::performAction(const std::string& action) {
     // TODO 18:
     // Make sure only the current player's turn can be played.
     // If the selected player is not the one whose turn it is, log a message and stop.
+
+    // Compares the selected hero with the active hero to enforce turn-based gameplay.
      if (selectedPlayerIndex != currentPlayerIndex)
      {
           addLog("It is not that hero's turn.");
@@ -418,9 +426,10 @@ void Game::performAction(const std::string& action) {
     try {
         if (action == "attack") 
         {
-             /****** NEED TO VERIFY ******/
             // TODO 19:
             // Call the selected player's basicAttack and log the damage.
+
+            // Calls the selected player's basicAttack() function and logs the damage returned.
              int damage = player.basicAttack(boss);
 
              addLog(player.getName() + " attacks for " + std::to_string(damage) + " damage.");
@@ -428,9 +437,10 @@ void Game::performAction(const std::string& action) {
         } 
         else if (action == "special") 
         {
-             /****** NEED TO VERIFY ******/
             // TODO 20:
             // Support both damage specials and healer special behavior.
+
+            // Calls specialMove() and handles both damage-dealing specials and the Healer's healing special.
              int result = player.specialMove(boss);
 
              if (player.getClassName() == "Healer")
@@ -450,9 +460,10 @@ void Game::performAction(const std::string& action) {
         }
         else if (action == "item") 
            {
-          /****** NEED TO VERIFY ******/
             // TODO 21:
             // Use a potion and log the healing.
+
+            // Uses the player's usePotion() function and displays the healing result in the battle log.
                   int healed = player.usePotion();
 
                   addLog(player.getName() + " restored " + std::to_string(healed) + " HP using a potion.");
@@ -465,6 +476,8 @@ void Game::performAction(const std::string& action) {
     // TODO 22:
     // Detect victory after the player's action.
     // If the boss is defeated, set the correct end-state and stop.
+
+    // Uses boss.isAlive() to check whether the victory condition has been met.
      if (!boss.isAlive())
      {
           gameOver = true;
@@ -480,11 +493,12 @@ void Game::performAction(const std::string& action) {
 
 void Game::endTurnIfNeeded() 
 {
-     /****** NEED TO VERIFY ******/
     // TODO 23:
     // Move to the next alive player.
     // After the last hero acts, the boss should take a turn.
     // Then restore the turn to the next alive hero.
+
+    // Advances turns using findNextAlivePlayer() and triggers the boss turn when needed.
     int nextPlayer = findNextAlivePlayer(currentPlayerIndex);
 
     if (nextPlayer > currentPlayerIndex)
@@ -504,15 +518,16 @@ void Game::endTurnIfNeeded()
     selectedPlayerIndex = currentPlayerIndex;
 }
 
+// Handles boss AI, target selection, attack selection, and defeat detection.
 void Game::bossTurn() 
 {
-     /****** NEED TO VERIFY ******/
     // TODO 24:
     // Choose a random alive target.
     // If the boss has enough rage, use the special move.
     // Otherwise, use the basic attack.
     // Log the action and damage.
 
+    // Selects a random living target and chooses between basicAttack() and specialMove() based on Rage.
      std::vector<int> alivePlayers;
 
      for (std::size_t i = 0; i < players.size(); i ++)
@@ -555,11 +570,14 @@ void Game::bossTurn()
      }
 }
 
+// Searches for the next living hero while skipping defeated players.
 int Game::findNextAlivePlayer(int startIndex) const 
 {
     // TODO 25:
     // Return the index of the next alive player.
     // Wrap around using modular arithmetic.
+
+    // Uses modular arithmetic (%) to find the next living player while wrapping around the player list.
     const int n = static_cast<int>(players.size());
     for (int i = 1; i <= n; i++) 
     {
@@ -576,6 +594,8 @@ bool Game::allPlayersDefeated() const
 {
     // TODO 26:
     // Return true only if every player has been defeated.
+
+    // Uses isAlive() to determine whether every hero has been defeated.
     for (const auto& player : players) {
         if (player->isAlive()) return false;
     }
@@ -604,6 +624,7 @@ void Game::addLog(const std::string& line)
     // TODO 27:
     // Limit the battle log to a fixed maximum number of visible messages.
 
+    // Removes the oldest log entries to keep the battle log a fixed size.
      while(battleLog.size() > 7)
           {
                battleLog.erase(battleLog.begin());
@@ -639,6 +660,7 @@ void Game::drawTitle() {
     // 1. the current player's turn, or
     // 2. Victory / Defeat when the game ends.
 
+    // Uses drawCenteredText() to display turn information and game-over messages.
      if (gameOver)
      {
           if (playerWon)
@@ -673,6 +695,8 @@ void Game::drawPlayers() {
 
         // TODO 29:
         // Improve the card outline so the current player is visually highlighted.
+
+        // Uses currentPlayerIndex to visually highlight the hero whose turn is active.
         if (static_cast<int>(i) == currentPlayerIndex)
         {
              card.setOutlineThickness(4.f);
@@ -829,6 +853,8 @@ void Game::drawCenteredText(const std::string& textValue, unsigned int size, sf:
 
     // TODO 30:
     // Center this text using its local bounds.
+
+    // Uses getLocalBounds() and setOrigin() to center text around a given position.
      sf::FloatRect bounds = text.getLocalBounds();
 
      text.setOrigin({bounds.position.x + bounds.size.x / 2.f, bounds.position.y + bounds.size.y / 2.f});
@@ -841,5 +867,7 @@ bool Game::pointInRect(sf::Vector2f point, const sf::FloatRect& rect) const
 {
     // TODO 31:
     // Return true if the point is inside the rectangle.
+
+    // Uses SFML's contains() function to determine whether a point is inside a rectangle.
     return rect.contains(point);
 }
