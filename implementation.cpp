@@ -25,32 +25,46 @@ Character::Character(const std::string& n, int hp, int atk, int en){
         throw std::invalid_argument("Invalid character stats."); 
     }
 }
-//Defending / damage functions:
+
 void Character::takeDamage(int amount) {
     if (amount < 0) {
         throw std::invalid_argument("Damage cannot be negative.");
     }
      //75% of damage is blocked when defending
 if (defending == true){
-     amount = amount / 4; 
+     amount = amount / 4;
      defending = false;
 };
+    // TODO 1:
+    // Complete the damage system.
+    // Requirements:
+    // 1. If the character is defending, reduce the incoming damage.
+    // 2. Turn off the defending flag after the hit is processed.
+    // 3. Prevent health from going below zero.
+    // Suggested difficulty: intermediate.
     health -= amount;
     if (health < 0) {
         health = 0;
     }
 }
-//Heal function:
+
 void Character::heal(int amount) {
     if (amount < 0) {
         throw std::invalid_argument("Heal amount cannot be negative.");
     }
+
      health += amount; 
      if (health > maxHealth){
           health = maxHealth; 
      }
+     
+    // TODO 2:
+    // Complete the healing system.
+    // Requirements:
+    // 1. Increase the character health.
+    // 2. Do not allow health to exceed maxHealth.
 }
-// Getters and Setters for character functions
+
 bool Character::isAlive() const { return health > 0; }
 void Character::setDefending(bool value) { defending = value; }
 bool Character::isDefending() const { return defending; }
@@ -59,7 +73,7 @@ int Character::getHealth() const { return health; }
 int Character::getMaxHealth() const { return maxHealth; }
 int Character::getEnergy() const { return energy; }
 int Character::getAttackPower() const { return attackPower; }
-// Energy Functions:
+
 void Character::addEnergy(int amount) {
 
      if(energy + amount > 100){
@@ -71,6 +85,9 @@ energy += amount;
      if(energy < 0){
           energy = 0;
      }
+    // TODO 3:
+    // Update energy while keeping it in a valid range.
+    // In the reference version, energy should not exceed 100.
 }
 
 void Character::consumeEnergy(int amount) {
@@ -80,6 +97,9 @@ void Character::consumeEnergy(int amount) {
      if (amount > energy){
           throw std::invalid_argument("Not enough energy");
      }
+    // TODO 4:
+    // Validate that the player has enough energy.
+    // Throw an exception if the action cannot be completed.
     energy -= amount;
 }
 
@@ -89,7 +109,7 @@ void Character::consumeEnergy(int amount) {
 
 Player::Player(const std::string& n, int hp, int atk, int en, int pots)
     : Character(n, hp, atk, en), potions(pots) {}
-//Potion Functions:
+
 int Player::usePotion() {
      if(potions <= 0){
 throw std::runtime_error("No potions remaining"); 
@@ -101,25 +121,31 @@ throw std::runtime_error("No potions remaining");
      heal(30);
      potions--;
 
+    // TODO 5:
+    // Implement potion logic.
+    // Requirements:
+    // 1. If no potions remain, throw an exception.
+    // 2. Decrease potion count.
+    // 3. Restore health using heal(...).
+    // 4. Return the amount healed.
     return health - oldHealth;
 }
 
 int Player::getPotions() const { return potions; }
 void Player::addPotion(int amount) { potions += amount; }
 
-Player& Player::operator+=(int amount)/*The overloaded operator =+ to increase player's health*/ {
+Player& Player::operator+=(int amount)/*Implement here the overloaded operator =+ for Player class*/ {
     heal(amount);
-    return *this; //Returns the current Player object.
+    return *this;
 }
-// Overload the == operator to compare 2 players.
-// Returns true if both players have the same name and class.
+
 bool Player::operator==(const Player& other) const {
     return name == other.name && getClassName() == other.getClassName();
 }
-//Overloads the << operator to display the player's class name, name, current health.
+
 std::ostream& operator<<(std::ostream& os, const Player& p) {
     os << p.getClassName() << "(" << p.getName() << ") HP: " << p.getHealth();
-    return os; //Returns the output stream
+    return os;
 }
 
 // =====================================================
@@ -129,20 +155,27 @@ std::ostream& operator<<(std::ostream& os, const Player& p) {
 Warrior::Warrior(const std::string& n) : Player(n, 160, 24, 100, 2) {}
 
 int Warrior::basicAttack(Character& target) {
-     //Calculates damage using attack power + a random bonus
      int damage = attackPower + (rand() % 6 + 1);
      int oldHealth = target.getHealth();
-     target.takeDamage(damage); //applies damage to target
-     addEnergy(10); //gains energy each hit
-    return oldHealth - target.getHealth(); //Returns the amount of damage dealt
+     target.takeDamage(damage);
+     addEnergy(10);
+    // TODO 6:
+    // Create the Warrior basic attack.
+    // Requirements:
+    // 1. Compute damage using attackPower and a random bonus.
+    // 2. Apply damage to the target.
+    // 3. Reward some energy to the Warrior.
+    // 4. Return the damage dealt.
+    return oldHealth - target.getHealth();
 }
 
 int Warrior::specialMove(Character& target) {
-     consumeEnergy(35); //cost 35 energy to use
-     //doubles damage + a bigger random bonus
+     consumeEnergy(35);
      int damage = attackPower * 2 + (rand() % 11);
      int oldHealth = target.getHealth();
      target.takeDamage(damage);
+    // TODO 7:
+    // Create a stronger Warrior move that consumes energy.
     return oldHealth - target.getHealth();
 }
 
@@ -159,6 +192,8 @@ int Mage::basicAttack(Character& target) {
      int oldHealth = target.getHealth();
      target.takeDamage(damage);
      addEnergy(10);
+    // TODO 8:
+    // Implement the Mage basic attack.
     return oldHealth - target.getHealth();
 }
 
@@ -169,6 +204,8 @@ int Mage::specialMove(Character& target) {
      target.takeDamage(damage);
      addEnergy(10);
     return oldHealth - target.getHealth();
+    // TODO 9:
+    // Implement the Mage special move with higher burst damage.
 }
 
 std::string Mage::getClassName() const { return "Mage"; }
@@ -180,7 +217,7 @@ std::string Mage::getClassName() const { return "Mage"; }
 Healer::Healer(const std::string& n) : Player(n, 125, 16, 100, 4) {}
 
 int Healer::basicAttack(Character& target) {
- int damage = attackPower + (rand() % 4 + 1);
+int damage = attackPower + (rand() % 4 + 1);
      int oldHealth = target.getHealth();
      target.takeDamage(damage);
      addEnergy(10);
@@ -192,6 +229,9 @@ int Healer::specialMove(Character& target) {
 consumeEnergy(30);
      int oldHealth = health;
      heal(40);
+    // TODO 11:
+    // Implement the Healer special move.
+    // This move should heal the Healer and consume energy.
     return health - oldHealth;
 }
 
@@ -284,6 +324,9 @@ Button::Button(const sf::Font& font, const std::string& text, const std::string&
     // TODO 16:
     // Center the label text inside the button.
     // Students should use getLocalBounds() and setPosition(...).
+
+    // Uses text bounds to calculate the correct position for centering button labels.
+
      sf::FloatRect bounds = label.getLocalBounds();
 
      label.setPosition({
@@ -366,6 +409,8 @@ void Game::handleLeftClick(sf::Vector2i mousePos) {
     // TODO 17:
     // Allow the player to click hero cards to select one alive hero.
     // You should update selectedPlayerIndex and add a message to the battle log.
+
+    // Uses hit detection to determine which hero card was clicked and updates the selected hero.
      for (std::size_t i = 0; i < players.size(); i++)
           {
                sf::FloatRect cardRect(
@@ -389,6 +434,7 @@ void Game::handleLeftClick(sf::Vector2i mousePos) {
     }
 }
 
+// Processes all player actions including attacks, specials, defending, items, and restart.
 void Game::performAction(const std::string& action) {
     if (action == "restart") {
         resetGame();
@@ -403,6 +449,8 @@ void Game::performAction(const std::string& action) {
     // TODO 18:
     // Make sure only the current player's turn can be played.
     // If the selected player is not the one whose turn it is, log a message and stop.
+
+    // Compares the selected hero with the active hero to enforce turn-based gameplay.
      if (selectedPlayerIndex != currentPlayerIndex)
      {
           addLog("It is not that hero's turn.");
@@ -418,9 +466,10 @@ void Game::performAction(const std::string& action) {
     try {
         if (action == "attack") 
         {
-             /****** NEED TO VERIFY ******/
             // TODO 19:
             // Call the selected player's basicAttack and log the damage.
+
+            // Calls the selected player's basicAttack() function and logs the damage returned.
              int damage = player.basicAttack(boss);
 
              addLog(player.getName() + " attacks for " + std::to_string(damage) + " damage.");
@@ -428,9 +477,10 @@ void Game::performAction(const std::string& action) {
         } 
         else if (action == "special") 
         {
-             /****** NEED TO VERIFY ******/
             // TODO 20:
             // Support both damage specials and healer special behavior.
+
+            // Calls specialMove() and handles both damage-dealing specials and the Healer's healing special.
              int result = player.specialMove(boss);
 
              if (player.getClassName() == "Healer")
@@ -450,9 +500,10 @@ void Game::performAction(const std::string& action) {
         }
         else if (action == "item") 
            {
-          /****** NEED TO VERIFY ******/
             // TODO 21:
             // Use a potion and log the healing.
+
+            // Uses the player's usePotion() function and displays the healing result in the battle log.
                   int healed = player.usePotion();
 
                   addLog(player.getName() + " restored " + std::to_string(healed) + " HP using a potion.");
@@ -465,6 +516,8 @@ void Game::performAction(const std::string& action) {
     // TODO 22:
     // Detect victory after the player's action.
     // If the boss is defeated, set the correct end-state and stop.
+
+    // Uses boss.isAlive() to check whether the victory condition has been met.
      if (!boss.isAlive())
      {
           gameOver = true;
@@ -480,11 +533,12 @@ void Game::performAction(const std::string& action) {
 
 void Game::endTurnIfNeeded() 
 {
-     /****** NEED TO VERIFY ******/
     // TODO 23:
     // Move to the next alive player.
     // After the last hero acts, the boss should take a turn.
     // Then restore the turn to the next alive hero.
+
+    // Advances turns using findNextAlivePlayer() and triggers the boss turn when needed.
     int nextPlayer = findNextAlivePlayer(currentPlayerIndex);
 
     if (nextPlayer > currentPlayerIndex)
@@ -504,15 +558,16 @@ void Game::endTurnIfNeeded()
     selectedPlayerIndex = currentPlayerIndex;
 }
 
+// Handles boss AI, target selection, attack selection, and defeat detection.
 void Game::bossTurn() 
 {
-     /****** NEED TO VERIFY ******/
     // TODO 24:
     // Choose a random alive target.
     // If the boss has enough rage, use the special move.
     // Otherwise, use the basic attack.
     // Log the action and damage.
 
+    // Selects a random living target and chooses between basicAttack() and specialMove() based on Rage.
      std::vector<int> alivePlayers;
 
      for (std::size_t i = 0; i < players.size(); i ++)
@@ -555,11 +610,14 @@ void Game::bossTurn()
      }
 }
 
+// Searches for the next living hero while skipping defeated players.
 int Game::findNextAlivePlayer(int startIndex) const 
 {
     // TODO 25:
     // Return the index of the next alive player.
     // Wrap around using modular arithmetic.
+
+    // Uses modular arithmetic (%) to find the next living player while wrapping around the player list.
     const int n = static_cast<int>(players.size());
     for (int i = 1; i <= n; i++) 
     {
@@ -576,6 +634,8 @@ bool Game::allPlayersDefeated() const
 {
     // TODO 26:
     // Return true only if every player has been defeated.
+
+    // Uses isAlive() to determine whether every hero has been defeated.
     for (const auto& player : players) {
         if (player->isAlive()) return false;
     }
@@ -604,6 +664,7 @@ void Game::addLog(const std::string& line)
     // TODO 27:
     // Limit the battle log to a fixed maximum number of visible messages.
 
+    // Removes the oldest log entries to keep the battle log a fixed size.
      while(battleLog.size() > 7)
           {
                battleLog.erase(battleLog.begin());
@@ -639,6 +700,7 @@ void Game::drawTitle() {
     // 1. the current player's turn, or
     // 2. Victory / Defeat when the game ends.
 
+    // Uses drawCenteredText() to display turn information and game-over messages.
      if (gameOver)
      {
           if (playerWon)
@@ -673,6 +735,8 @@ void Game::drawPlayers() {
 
         // TODO 29:
         // Improve the card outline so the current player is visually highlighted.
+
+        // Uses currentPlayerIndex to visually highlight the hero whose turn is active.
         if (static_cast<int>(i) == currentPlayerIndex)
         {
              card.setOutlineThickness(4.f);
@@ -829,6 +893,8 @@ void Game::drawCenteredText(const std::string& textValue, unsigned int size, sf:
 
     // TODO 30:
     // Center this text using its local bounds.
+
+    // Uses getLocalBounds() and setOrigin() to center text around a given position.
      sf::FloatRect bounds = text.getLocalBounds();
 
      text.setOrigin({bounds.position.x + bounds.size.x / 2.f, bounds.position.y + bounds.size.y / 2.f});
@@ -841,5 +907,7 @@ bool Game::pointInRect(sf::Vector2f point, const sf::FloatRect& rect) const
 {
     // TODO 31:
     // Return true if the point is inside the rectangle.
+
+    // Uses SFML's contains() function to determine whether a point is inside a rectangle.
     return rect.contains(point);
 }
