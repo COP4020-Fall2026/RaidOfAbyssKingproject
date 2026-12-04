@@ -17,22 +17,23 @@ protected:
     bool defending;
 
 public:
+//Copy constructor: Initializes the character's name, health, attack power, and energy.
     Character(const string& n, int hp, int atk, int en = 100);
+//destructor: derived objects to be properly destroyed through a base pointer
     virtual ~Character() = default;
-
-    // ADD THE pure virtual FUNCTION basicAttack 
+//virtual functions: requires derived character classes to implement
     virtual int basicAttack(Character& target) = 0;
     virtual int specialMove(Character& target) = 0;
     virtual string getClassName() const = 0;
     virtual void takeDamage(int amount);
-    // ADD THE virtual void heal(int amount);
+  
     virtual void heal(int amount);
     bool isAlive() const;
-    // Add setDefending function;
+  
 void setDefending(bool value);
-    // add isDefending() function;
+   
 bool isDefending() const;
-//Add GETTERS 
+//GETTERS 
     const string& getName() const;
     int getHealth() const;
     int getMaxHealth() const;
