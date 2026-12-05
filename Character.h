@@ -5,7 +5,7 @@
 #include <string>
 #include <stdexcept>
  
-using namespaces std;
+using namespace std;
 
 class Character {
 protected:
